@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Walk Corktown, Detroit</title>
+<meta name="claude:search" content="A 3D model of the Corktown neighborhood in Detroit, built from open map, elevation and tree-canopy data. Walk the streets in first person or switch to a bird's-eye view, jump to landmarks such as Michigan Central Station, and toggle daytime or dusk. Looks like a street-view explorer or walking simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--brick:#7a2f22;--deep:#58200f;--paper:#fbf6ea;--ink:#2a1712;--gold:#f3c14b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#b9cddb;color:var(--ink);font:16px/1.45 Overpass,"Helvetica Neue",Arial,sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+button,summary{font:600 16px/1 Overpass,Arial,sans-serif;color:inherit;border:0;background:none;min-height:44px;padding:0 16px;cursor:pointer;border-radius:4px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none;flex-wrap:wrap;z-index:4}
+#bar>*{pointer-events:auto}
+#sign{background:#17603f;color:#fff;padding:9px 16px 7px;border-radius:5px;box-shadow:inset 0 0 0 2px #17603f,inset 0 0 0 4px #ffffffd9,0 3px 12px #0004;max-width:min(100%,360px)}
+#sign h1{margin:0;font-size:22px;line-height:1.15;font-weight:800;text-wrap:balance}#sign p{margin:1px 0 0;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg,.row>button,#menu>summary{background:var(--brick);color:#fff;box-shadow:0 3px 12px #0004;border-radius:5px}
+.seg{display:flex;padding:3px}.seg button{min-height:38px;padding:0 14px}.seg button[aria-pressed=true]{background:var(--paper);color:var(--deep)}
+#menu{position:relative}#menu>summary{display:flex;align-items:center;list-style:none}#menu>summary::-webkit-details-marker{display:none}
+#spots{position:absolute;right:0;top:52px;width:min(300px,calc(100vw - 24px));background:var(--paper);border-radius:6px;padding:6px;box-shadow:0 8px 30px #0006;max-height:calc(100vh - 150px);overflow:auto;z-index:3}
+#spots button{display:block;width:100%;text-align:left;padding:9px 12px;line-height:1.25}#spots button:hover{background:#eadfc9}#spots b{display:block;font-weight:800}#spots span{font-weight:400;font-size:14px;color:#6a4a3e}
+#map{position:fixed;right:12px;bottom:12px;width:clamp(120px,19vw,190px);aspect-ratio:1;border-radius:6px;border:4px solid var(--brick);box-shadow:0 3px 14px #0005;cursor:pointer}
+#how{position:fixed;left:12px;bottom:12px;margin:0;background:#2a1712d9;color:#fff;padding:9px 14px 7px;border-radius:5px;font-size:15px;max-width:calc(100% - 170px)}
+#labels span{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:14px;line-height:1;padding:5px 8px 3px;border-radius:3px}
+#labels .lm{background:var(--brick);color:#fff;font-weight:800}#labels .st{color:#fff;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+#joy{display:none;position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;border:3px solid #fffc;background:#0003;pointer-events:none}#nub{position:absolute;inset:32px;border-radius:50%;background:#fffd}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:start;gap:10px;background:var(--brick);color:#fff;padding:24px;z-index:9}#load h2{margin:0;font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:800;max-width:12ch}#load p{margin:0;font-size:17px;max-width:44ch}
+dialog{border:0;border-radius:8px;padding:26px 28px;max-width:620px;width:calc(100% - 32px);max-height:85vh;overflow:auto;background:var(--paper);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#2a171299}
+dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:800}dialog h3{margin:18px 0 4px;font-size:18px}dialog p,dialog ul{margin:0 0 8px}dialog ul{padding-left:20px}dialog a{color:var(--brick)}#shut{background:var(--brick);color:#fff;margin-top:14px}
+@media(max-width:720px){#sign{max-width:100%;padding:7px 13px 5px}#sign h1{font-size:19px}.row>button,.seg button,#menu>summary{padding:0 11px;font-size:15px}#how{font-size:14px}}
+@media(max-width:430px){#bar .row{gap:5px}.row>button,.seg button,#menu>summary{padding:0 9px;font-size:14px}#spots{right:auto;left:-150px}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of Corktown. Use W A S D to walk."></canvas>
+<div id="labels" hidden></div>
+<div id="bar">
+  <div id="sign" aria-live="polite"><h1 id="st">Corktown</h1><p id="nr">Detroit, Michigan</p></div>
+  <div class="row"><div class="seg" role="group" aria-label="View"><button id="street" aria-pressed="true">Street</button><button id="bird" aria-pressed="false">Bird's eye</button></div>
+  <button id="sun">Dusk</button><details id="menu"><summary>Places</summary><div id="spots"></div></details><button id="about">About</button></div>
+</div>
+<p id="how"></p>
+<canvas id="map" width="380" height="380" aria-label="Map. Click to jump."></canvas>
+<div id="joy"><div id="nub"></div></div>
+<dialog id="info" aria-labelledby="ih"><h2 id="ih">What is real here</h2>
+<p>This is Corktown, Detroit's oldest neighborhood, laid out from open survey and map data. It is a model, not photographs.</p>
+<h3>Taken from real data</h3>
+<ul id="real"><li>Every building's position, footprint and mapped height</li><li>Streets, sidewalks, crosswalks, alleys, freeway bridges, parks and parking lots</li><li>Ground elevation, including the I-75 and Lodge freeway trenches</li><li>Trees, placed and sized from measured canopy height</li><li>Street lamps, signals, hydrants, benches, bus stops and fences</li><li>Business names, on the building each one is listed at. Some may have closed or moved.</li></ul>
+<h3>Filled in by the model</h3>
+<ul id="made"><li>House colors, porches, roof shapes, windows, doors and brick patterns follow the neighborhood's usual styles. They will not match a particular house.</li><li>Landmark fronts, such as Michigan Central Station and Most Holy Trinity, are hand-built likenesses on the true footprints.</li><li>Parked cars are placed at random. There are no people.</li><li>Michigan Avenue is shown with brick paving and its older lane layout. Reconstruction was scheduled to start in 2026, so the street may look different now.</li></ul>
+<h3>Sources</h3>
+<p><a href="https://overturemaps.org">Overture Maps</a> December 2026 release, which includes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). USGS 3D Elevation Program, Wayne County 2017. Meta and World Resources Institute canopy height map.<!--SRC--></p>
+<button id="shut">Back to the street</button></dialog>
+<div id="load"><h2>Walk Corktown, Detroit</h2><p id="lp">Laying out the streets and raising the buildings. This takes a few seconds.</p></div>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script>
+addEventListener('error',e=>{const p=document.getElementById('lp');if(p)p.textContent='The 3D view could not start here: '+e.message});
+requestAnimationFrame(()=>setTimeout(async()=>{for(const f of ['world.js','app.js'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=no;document.body.append(s)})},60));
+</script>
+</body>
+</html>
