@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Walk Corktown, Detroit</title>
-<meta name="claude:search" content="A 3D model of the Corktown neighborhood in Detroit, built from open map, laser-scan and aerial photo data. Walk the streets in first person or switch to a bird's-eye view, jump to landmarks such as Michigan Central Station, and toggle daytime or dusk. Looks like a street-view explorer or walking simulator.">
+<meta name="claude:search" content="A 3D model of the Corktown neighborhood in Detroit, built from open map, laser-scan and aerial photo data. Color, filter and rank every roof by size, pitch, trees or your own spreadsheet columns, run a what-if hail or wind storm, and place drone scans on houses. Walk the streets in first person or switch to a bird's-eye view, jump to landmarks such as Michigan Central Station, and toggle daytime or dusk. Looks like a street-view explorer crossed with a sales territory map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -32,7 +32,24 @@ button,summary{font:600 16px/1 Overpass,Arial,sans-serif;color:inherit;border:0;
 dialog{border:0;border-radius:8px;padding:26px 28px;max-width:620px;width:calc(100% - 32px);max-height:85vh;overflow:auto;background:var(--paper);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#2a171299}
 dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:800}dialog h3{margin:18px 0 4px;font-size:18px}dialog p,dialog ul{margin:0 0 8px}dialog ul{padding-left:20px}dialog a{color:var(--brick)}#shut{background:var(--brick);color:#fff;margin-top:14px}
 @media(max-width:720px){#sign{max-width:100%;padding:7px 13px 5px}#sign h1{font-size:19px}.row>button,.seg button,#menu>summary{padding:0 11px;font-size:15px}#how{font-size:14px}}
-@media(max-width:430px){#bar .row{gap:5px}.row>button,.seg button,#menu>summary{padding:0 9px;font-size:14px}#spots{right:auto;left:-150px}}
+@media(max-width:430px){#bar .row{gap:5px}.row>button,.seg button,#menu>summary{padding:0 9px;font-size:14px}#spots{right:auto;left:-150px}.row>#about,.dat #rdat{display:none}}
+#data{position:fixed;left:12px;top:12px;bottom:12px;width:348px;background:var(--paper);border-radius:6px;box-shadow:0 6px 26px #0006;display:flex;flex-direction:column;z-index:5;overflow:hidden}#data[hidden],#tip[hidden]{display:none}
+.dat #sign,.dat #how{display:none}.dat #bar{left:372px;justify-content:flex-end}
+#data header{background:var(--brick);color:#fff;padding:10px 8px 10px 16px;display:flex;align-items:center;justify-content:space-between}#data h2{margin:0;font-size:22px;line-height:1.1;font-weight:800}#data h3{margin:18px 0 4px;font-size:17px}#data h3.t{margin:6px 0 2px;font-size:22px;line-height:1.15}
+#key{padding:10px 16px 8px;border-bottom:1px solid #dccfb8}#key label{display:flex;align-items:center;gap:8px;font-size:15px}#data select,#data textarea{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #b9a68c;border-radius:4px;padding:8px;width:100%;min-height:42px}#key label span{white-space:nowrap;flex:none}
+#leg{margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;font-size:14px}#leg>i{flex:0 0 100%;height:10px;border-radius:2px;margin-bottom:3px}#leg ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 12px}#leg b{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+#dtabs{display:flex;padding:8px 12px 0;gap:2px}#dtabs button{flex:1;padding:0 4px;border-radius:4px 4px 0 0;border-bottom:3px solid #dccfb8}#dtabs button[aria-pressed=true]{border-color:var(--brick);color:var(--brick);font-weight:800}
+#pane{flex:1;overflow:auto;padding:12px 16px 20px;font-size:15px;overscroll-behavior:contain}#pane p{margin:0 0 10px}#pane .ln{display:flex;flex-wrap:wrap;gap:8px}#pane small{font-size:13px;color:#6a4a3e}
+#data .q,#data .p{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:4px;font-weight:600;font-size:15px;line-height:1.1;cursor:pointer;border:1px solid var(--brick);color:var(--brick)}#data .p,#data .q[aria-pressed=true]{background:var(--brick);color:#fff}.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+fieldset{border:0;border-top:1px solid #dccfb8;margin:0;padding:10px 0 12px;position:relative}fieldset legend{float:left;font-weight:800;padding:0}fieldset legend+*{clear:both}fieldset>output{position:absolute;right:0;top:10px;clear:none}.src{display:block;margin-top:5px}
+.hist{clear:both;height:52px;display:flex;align-items:flex-end;gap:2px;padding:8px 0 0}.hist i{flex:1;background:#2370cd;border-radius:2px 2px 0 0}.two{position:relative;height:26px}.two input{position:absolute;inset:0;width:100%;margin:0;pointer-events:none;appearance:none;-webkit-appearance:none;background:none;height:26px}.two input:first-child{background:linear-gradient(#b9a68c,#b9a68c) center/100% 3px no-repeat}
+.two input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--brick);border:3px solid #fff;box-shadow:0 1px 4px #0006;cursor:pointer}.two input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--brick);border:3px solid #fff;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}#pane .chips{margin-bottom:8px}.chips button{min-height:38px;padding:0 11px;font-size:15px;border:1px solid #b9a68c;color:#6a4a3e}.chips button[aria-pressed=true]{background:#ead9bd;border-color:var(--brick);color:var(--ink)}
+.rg{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:0 0 8px}.rg input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--brick)}.rg output{font-weight:800}.col{display:grid;gap:4px;margin:0 0 10px;font-weight:600}.big b{font-size:34px;line-height:1;font-weight:800}
+#ll{list-style:none;margin:0;padding:0}#ll li{border-top:1px solid #dccfb8}#ll button{width:100%;display:grid;grid-template-columns:1fr auto;text-align:left;padding:9px 4px;line-height:1.3}#ll button:hover{background:#efe4cd}#ll span{font-weight:400;font-size:14px;color:#6a4a3e;grid-row:2}#ll em{font:800 22px/1 Overpass,Arial,sans-serif;grid-row:1/3;grid-column:2;align-self:center}.more{padding:10px 4px;font-size:14px}
+.ins{list-style:none;margin:0 0 12px;padding:0}.ins li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #dccfb8;padding:7px 0}.ins small{display:block}dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #dccfb8;padding:5px 0}dd{margin:0;font-weight:800;text-align:right}
+#dmsg{background:var(--ink);color:#fff;font-size:15px}#dmsg:not(:empty){padding:10px 16px}#tip{position:fixed;left:0;top:0;background:var(--ink);color:#fff;padding:6px 10px 4px;border-radius:4px;font-size:14px;pointer-events:none;z-index:6;max-width:300px}
+@media(max-width:759px){#data{left:0;right:0;bottom:0;top:auto;width:auto;height:52vh;border-radius:10px 10px 0 0}.dat #bar{left:12px;justify-content:flex-start}.dat #map{display:none}#data header{padding:4px 6px 4px 16px}#key{padding:6px 16px}#dtabs{padding-top:2px}#leg{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -41,10 +58,11 @@ dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:800}dialog
 <div id="bar">
   <div id="sign" aria-live="polite"><h1 id="st">Corktown</h1><p id="nr">Detroit, Michigan</p></div>
   <div class="row"><div class="seg" role="group" aria-label="View"><button id="street" aria-pressed="true">Street</button><button id="bird" aria-pressed="false">Bird's eye</button></div>
-  <button id="sun">Dusk</button><details id="menu"><summary>Places</summary><div id="spots"></div></details><button id="about">About</button></div>
+  <button id="sun">Dusk</button><details id="menu"><summary>Places</summary><div id="spots"></div></details><button id="about">About</button><button id="rdat" aria-pressed="false">Roof data</button></div>
 </div>
 <p id="how"></p>
 <canvas id="map" width="380" height="380" aria-label="Map. Click to jump."></canvas>
+<section id="data" aria-label="Roof data" hidden><header><h2 id="dn" aria-live="polite">Roofs</h2><button id="dx">Close</button></header><div id="key"><label for="cby"><span>Color by</span><select id="cby"></select></label><div id="leg"></div></div><div id="dtabs" role="group" aria-label="Tools"></div><div id="pane"></div><div id="dmsg" role="status"></div></section><div id="tip" hidden></div>
 <div id="joy"><div id="nub"></div></div>
 <dialog id="info" aria-labelledby="ih"><h2 id="ih">What is real here</h2>
 <p>This is Corktown, Detroit's oldest neighborhood, laid out from open survey and map data. It is a model, not photographs.</p>
@@ -52,7 +70,7 @@ dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:800}dialog
 <ul id="real"><li>Every building's position and footprint. Roof heights and pitches come from a 2017 aerial laser scan for 839 of the 939 buildings; the rest use mapped heights.</li><li>Roof colors sampled from aerial photos, and the photo itself on the ground when you fly high</li><li>Streets, sidewalks, crosswalks, alleys, freeway bridges, parks and parking lots</li><li>Ground elevation, including the I-75 and Lodge freeway trenches</li><li>About 3,100 trees, most placed and sized from the laser scan</li><li>Street lamps, signals, hydrants, benches, bus stops and fences</li><li>Business names, on the building each one is listed at. Some may have closed or moved.</li></ul>
 <h3>Filled in by the model</h3>
 <ul id="made"><li>House wall colors, porches, windows, doors and brick patterns follow the neighborhood's usual styles. They will not match a particular house.</li><li>Landmark fronts, such as Michigan Central Station and Most Holy Trinity, are hand-built likenesses on the true footprints.</li><li>Parked cars are placed at random. There are no people.</li><li>Michigan Avenue has brick where the aerial photo shows it, with the older lane layout. Reconstruction was scheduled to start in 2026, so the street may look different now.</li></ul>
-<h3>Sources</h3>
+<h3>Roof data</h3><ul><li>Roof size is calculated from this model, including a small overhang. A square is 100 square feet. Good enough to compare houses, not to order material.</li><li>Pitch was fitted to the laser scan where the panel says "Measured". Where it says "Height only" or "Estimated", the pitch is a typical one.</li><li>Roof age, damage, owners and street addresses are not in this data. Add them under Inputs.</li><li>Storms are made up by you. They are not weather records.</li></ul><h3>Sources</h3>
 <p><a href="https://overturemaps.org">Overture Maps</a> December 2026 release, which includes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). USGS 3D Elevation Program lidar and elevation, Wayne County 2017. USDA and USGS orthoimagery from The National Map.</p>
 <button id="shut">Back to the street</button></dialog>
 <div id="load"><h2>Walk Corktown, Detroit</h2><p id="lp">Laying out the streets and raising the buildings. This takes a few seconds.</p></div>
@@ -61,7 +79,7 @@ dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:800}dialog
 <script src="aerial.js"></script>
 <script>
 addEventListener('error',e=>{const p=document.getElementById('lp');if(p)p.textContent='The 3D view could not start here: '+e.message});
-requestAnimationFrame(()=>setTimeout(async()=>{for(const f of ['world.js','app.js'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=no;document.body.append(s)})},60));
+requestAnimationFrame(()=>setTimeout(async()=>{for(const f of ['gltf.js','world.js','data.js','app.js'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=no;document.body.append(s)})},60));
 </script>
 </body>
 </html>

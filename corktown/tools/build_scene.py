@@ -183,6 +183,8 @@ for p, g in load('building'):
         b['m'] = 'b' if b['c'] in BRICK else 'w'
         if L.get('rc') and L.get('green', 1) < .5: b['rc'] = sum(min(255, int(v*1.12)) << s for v, s in zip(L['rc'], (16, 8, 0)))
         if roof: b['ms'] = 1
+        b['id'] = p['id']                       # Overture GERS id, stable between map releases
+        if 'r' in b: b['ps'] = 1 if roof == 'gable' and L.get('rise') else 0   # 1 = pitch fitted to laser points, 0 = typical pitch
         if p['id'] in parts and b.get('lm') == 'Michigan Central Station':
             b['pt'] = [dict(h=t.get('height'), fl=t.get('num_floors'), mf=t.get('min_floor'), p=dm(shapely.geometry.polygon.orient(gg).exterior.coords[:-1])) for t, gg in parts[p['id']]]
         blds.append(b); bpoly.append(g)

@@ -195,8 +195,9 @@ const obb = p => { let best; for (const e of edges({ p })) { let a = 1e9, b = -1
 const axis = (b, to) => { let [cx, cy, ux, uy, a, c] = obb(b.p); if (a < c) [ux, uy, a, c] = [-uy, ux, c, a]; const f = edges(b)[b.f || 0], m = to || at(f, f.L / 2); if ((m[0] - cx) * ux + (m[1] - cy) * uy < 0) { ux = -ux; uy = -uy; } return [cx, cy, ux, uy, a, c]; };
 function garage(b) { const z = b.z, E = edges(b), n = 5, fh = b.h / n; for (let f = 0; f < n; f++) { for (const e of E) { M.plain.wall(e.a, e.b, z + f * fh - (f ? 0 : 1), z + f * fh + 1.25, col(0xd6d3cb)); const i0 = at(e, 0, -.3), i1 = at(e, e.L, -.3); M.plain.quad([...i1, z + f * fh], [...i0, z + f * fh], [...i0, z + f * fh + 1.25], [...i1, z + f * fh + 1.25], e.L, 1.2, col(0x8d8b86)); M.plain.quad([...e.a, z + f * fh + 1.25], [...e.b, z + f * fh + 1.25], [...i1, z + f * fh + 1.25], [...i0, z + f * fh + 1.25], e.L, .3, CONC); for (let t = .3; t < e.L; t += 7.5) M.plain.box(...at(e, t, -.6), z + f * fh, z + (f + 1) * fh, .28, .28, e.ux, e.uy, CONC); for (let t = 0; t < e.L; t += 1.1) if (f) M.plain.box(...at(e, t, .12), z + f * fh - .2, z + f * fh + fh * .8, .05, .16, e.ux, e.uy, col(0x3c6e8f)); } M.flat.cap(b.p, z + f * fh, col(0x9c9a94)); M.plain.cap(b.p, z + f * fh - .35, col(0x77756f), -1); } M.flat.cap(b.p, z + b.h, col(0xaaa8a1)); for (const e of E) M.plain.wall(e.a, e.b, z + b.h - .4, z + b.h + 1.1, col(0xd6d3cb)); }
 
+const GEOS = { ...M, sign: signGeo }, marks = () => [Object.values(GEOS).map(g => g.p.length), Object.values(units).map(u => u.length)];
 for (const b of B) {
-  const R = rnd(b.s + 1);
+  const R = rnd(b.s + 1), m0 = marks();
   if (b.lm === 'Michigan Central Station') station(b);
   else if (b.lm === 'Most Holy Trinity Church') church(b, { k: 0x9b6251, r: 0x4c5452, box: axis(b, [711, -45]), eave: 11.5, ridge: 19.8, tw: 3.1, shaft: 25.5, top: 46, tc: [711.3, -34] });
   else if (b.lm === "St. Peter's Episcopal Church") church(b, { k: 0xb7a78c, r: 0x5b4a40, box: axis(b), eave: 9.5, ridge: 17 });
@@ -206,6 +207,7 @@ for (const b of B) {
   else if (b.k === 'c') { M.plain.prism(b.p, b.z + Math.max(2.6, b.h) - .5, b.z + Math.max(2.6, b.h), col(0xe8e6e0)); for (const q of b.p) M.plain.box(...q, b.z, b.z + b.h - .4, .12, .12, 1, 0, CONC); }
   else if (b.r) gabled(b, R);
   else { if (b.lm === 'Roosevelt Warehouse') Object.assign(b, { c: 0xc9bda3, m: 'b', w: 'sash', fl: 3, k: 'b' }); if (b.lm === 'The Godfrey Detroit') Object.assign(b, { c: 0x6f4a3d, m: 'b', w: 'modern', k: 'b' }); if (b.lm === 'The Corner') Object.assign(b, { c: 0x8a4a3b, m: 'b', w: 'modern', k: 's' }); flat(b, R); }
+  b.span = [m0, marks()]; // which vertices and windows belong to this building, so it can be swapped for a scan
 }
 for (const [h, mh, c, n, p] of S.sky) tower(xy(p), -8 + mh, h, col(c || [0xb9ab94, 0xa7a9ab, 0x9a7f6b, 0xc7c0b2, 0x8d99a3][(p.length * 7 + (h | 0)) % 5]));
 
@@ -273,18 +275,18 @@ many(carG, new T.MeshStandardMaterial({ vertexColors: true, roughness: .38, meta
 // trees at measured canopy peaks, scaled to measured height
 const trunks = [], crowns = [], tr = rnd(5), LEAF = [0x93ab62, 0x84a058, 0xa3b56c, 0x8ca765, 0xadb468];
 for (let i = 0; i < S.trees.length; i += 3) { const x = S.trees[i] * D, y = S.trees[i + 1] * D, h = Math.max(3.2, S.trees[i + 2] * D), z = ground(x, y), r = Math.min(5.5, h * .3 + .9) * (.9 + tr() * .2); trunks.push([x, y, z - .3, tr() * 6, .4 + h * .055, h * .62]); crowns.push([x, y, z + h * .6, tr() * 6.28, r, h * .42, LEAF[tr() * 5 | 0]]); }
-many(G2(g => { const n = 7, k = col(0x5f5346); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; g.quad([Math.cos(a) * .3, Math.sin(a) * .3, 0], [Math.cos(b) * .3, Math.sin(b) * .3, 0], [Math.cos(b) * .16, Math.sin(b) * .16, 1], [Math.cos(a) * .16, Math.sin(a) * .16, 1], .5, 2, k); } }), pl, trunks);
+many(G2(g => { const n = 7, k = col(0x5f5346); for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; g.quad([Math.cos(a) * .3, Math.sin(a) * .3, 0], [Math.cos(b) * .3, Math.sin(b) * .3, 0], [Math.cos(b) * .16, Math.sin(b) * .16, 1], [Math.cos(a) * .16, Math.sin(a) * .16, 1], .5, 2, k); } }), pl, trunks).name = 'tree';
 { const p = [], n = [], u = [], c = [], r = rnd(21), N = small ? 46 : 84; for (let i = 0; i < N; i++) { const t = Math.acos(1 - 2 * (i + .5) / N), f = i * 2.39996, d = .5 + r() * .42, C = new T.Vector3(Math.sin(t) * Math.cos(f), Math.cos(t), Math.sin(t) * Math.sin(f)), q = new T.Quaternion().setFromEuler(new T.Euler(r() * 6, r() * 6, r() * 6)), s = .34 + r() * .16, ao = .62 + .38 * (C.y * .5 + .5) + r() * .12; const v = [[-s, -s], [s, -s], [s, s], [-s, s]].map(w => new T.Vector3(w[0], w[1], 0).applyQuaternion(q).add(C.clone().multiplyScalar(d))); for (const j of [0, 1, 2, 0, 2, 3]) { p.push(v[j].x, v[j].y, v[j].z); const m = v[j].clone().normalize(); n.push(m.x, m.y, m.z); u.push(j === 1 || j === 2 ? 1 : 0, j > 1 ? 1 : 0); c.push(ao, ao, ao); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); 
-  const m = lam({ map: TX.leaf, alphaTest: .45, side: T.DoubleSide }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal );'); }; many(g, m, crowns); }
+  const m = lam({ map: TX.leaf, alphaTest: .45, side: T.DoubleSide }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal );'); }; many(g, m, crowns).name = 'tree'; }
 
 /* window units */
-for (const k in units) { const L = units[k]; if (!L.length) continue; const [w, h, f] = FACE[k], day = canvas(w, h, g => f(g, w, h, false)), glow = canvas(w, h, g => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); f(g, w, h, true); }), t1 = tex(day, 1, 1), t2 = tex(glow, 1, 1); t1.wrapS = t1.wrapT = t2.wrapS = t2.wrapT = T.ClampToEdgeWrapping;
+const panes = []; for (const k in units) { const L = units[k]; if (!L.length) { panes.push(null); continue; } const [w, h, f] = FACE[k], day = canvas(w, h, g => f(g, w, h, false)), glow = canvas(w, h, g => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); f(g, w, h, true); }), t1 = tex(day, 1, 1), t2 = tex(glow, 1, 1); t1.wrapS = t1.wrapT = t2.wrapS = t2.wrapT = T.ClampToEdgeWrapping;
   const round = small || /arch|lancet/.test(k), P = [], N = [], U = [], q = (a, b, c, d, n, uv) => { for (const j of [0, 1, 2, 0, 2, 3]) { P.push(...[a, b, c, d][j]); N.push(...n); U.push(...uv[j]); } }; q([-.5, 0, 0], [.5, 0, 0], [.5, 1, 0], [-.5, 1, 0], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   if (!round) { const e = [[.02, .5], [.02, .5], [.02, .5], [.02, .5]], z = -.12; q([.5, 0, 0], [.5, 0, z], [.5, 1, z], [.5, 1, 0], [1, 0, 0], e); q([-.5, 0, z], [-.5, 0, 0], [-.5, 1, 0], [-.5, 1, z], [-1, 0, 0], e); q([-.5, 1, 0], [.5, 1, 0], [.5, 1, z], [-.5, 1, z], [0, 1, 0], e); q([-.5, 0, z], [.5, 0, z], [.5, 0, 0], [-.5, 0, 0], [0, -1, 0], e); }
   const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('lit', new T.InstancedBufferAttribute(new Float32Array(L.map(o => o[7])), 1));
   const m = new T.MeshStandardMaterial({ map: t1, emissiveMap: t2, emissive: 0xffffff, emissiveIntensity: 0, roughness: .3, envMapIntensity: .55, alphaTest: /arch|lancet/.test(k) ? .5 : 0 }); m.onBeforeCompile = s => { s.vertexShader = 'attribute float lit; varying float vLit;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = lit;'); s.fragmentShader = 'varying float vLit;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vLit;'); }; nightMats.push(m);
-  const im = new T.InstancedMesh(g, m, L.length), X = new T.Matrix4(); L.forEach(([x, y, z, ux, uy, w, h], i) => { X.set(ux * w, 0, uy, x, 0, h, 0, z, -uy * w, 0, ux, -y, 0, 0, 0, 1); im.setMatrixAt(i, X); }); im.receiveShadow = true; im.frustumCulled = false; root.add(im); }
+  const im = new T.InstancedMesh(g, m, L.length), X = new T.Matrix4(); L.forEach(([x, y, z, ux, uy, w, h], i) => { X.set(ux * w, 0, uy, x, 0, h, 0, z, -uy * w, 0, ux, -y, 0, 0, 0, 1); im.setMatrixAt(i, X); }); im.receiveShadow = true; im.frustumCulled = false; root.add(im); panes.push(im); }
 
 /* ---------- ground ---------- */
 const FULL = [X0, Y0, X1, Y1], CORE = [-720, -360, 640, 320];
@@ -326,10 +328,18 @@ if(airOn>0.){vec2 ua=(P-airR.xy)*airR.zw; if(ua.x>0.&&ua.y>0.&&ua.x<1.&&ua.y<1.)
 if(out1>0.)c=S3(152.,150.,138.)*(.94+.08*n1); diffuseColor.rgb=c;`); };
   const o = new T.Mesh(g, m); o.receiveShadow = true; o.name = 'ground'; root.add(o); window.GROUND = o; }
 
-add(M.siding.build(), lam({ map: TX.siding })); add(M.brick.build(), lam({ map: TX.brick })); add(M.plain.build(), lam({ map: TX.plain })); add(M.shingle.build(), lam({ map: TX.shingle })); add(M.flat.build(), lam({ map: TX.flat })); add(M.tower.build(), lam({ map: TX.tower }));
+const solid = Object.keys(M).map(k => add(M[k].build(), lam({ map: TX[k] })));
 add(paint.build(), lam({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false);
 add(links.build(), lam({ map: TX.link, alphaTest: .35, side: T.DoubleSide }), false); add(pickets.build(), lam({ map: TX.picket, alphaTest: .4, side: T.DoubleSide }));
-const at0 = new T.CanvasTexture(atlasC); at0.colorSpace = T.SRGBColorSpace; at0.anisotropy = 8; const signMat = lam({ map: at0, emissiveMap: at0, emissive: 0xffffff, emissiveIntensity: .12 }); add(signGeo.build(), signMat, false);
+const at0 = new T.CanvasTexture(atlasC); at0.colorSpace = T.SRGBColorSpace; at0.anisotropy = 8; const signMat = lam({ map: at0, emissiveMap: at0, emissive: 0xffffff, emissiveIntensity: .12 }); solid.push(add(signGeo.build(), signMat, false));
 
-window.WORLD = { root, ground, stand, hit, streets, roads, main, B, nightMats, signMat, uni, xy, inside, trees: trunks, FULL, counts: { buildings: B.length, trees: trunks.length, windows: Object.values(units).reduce((a, u) => a + u.length, 0), cars: cars.length, signs: slot } };
+// hide or restore one building's stock model
+const kept = new Map(), O4 = new T.Matrix4().makeScale(0, 0, 0);
+function swap(b, hide) {
+  if (hide === kept.has(b)) return; const [[v0, u0], [v1, u1]] = b.span, was = kept.get(b) || { v: [], u: [] }, m4 = new T.Matrix4();
+  solid.forEach((o, i) => { const a = o.geometry.attributes.position; if (v1[i] === v0[i]) return; if (hide) { was.v[i] = a.array.slice(v0[i], v1[i]); a.array.fill(0, v0[i], v1[i]); } else a.array.set(was.v[i], v0[i]); a.needsUpdate = true; });
+  panes.forEach((o, i) => { if (!o) return; for (let j = u0[i]; j < u1[i]; j++) { if (hide) { o.getMatrixAt(j, m4); (was.u[i] ||= []).push(m4.clone()); o.setMatrixAt(j, O4); } else o.setMatrixAt(j, was.u[i][j - u0[i]]); } o.instanceMatrix.needsUpdate = true; });
+  hide ? kept.set(b, was) : kept.delete(b);
+}
+window.WORLD = { swap, cars, root, ground, stand, hit, streets, roads, main, B, nightMats, signMat, uni, xy, inside, trees: trunks, FULL, counts: { buildings: B.length, trees: trunks.length, windows: Object.values(units).reduce((a, u) => a + u.length, 0), cars: cars.length, signs: slot } };
 })();
