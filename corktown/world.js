@@ -174,7 +174,7 @@ function station(b) {
   for (const t of [-1.5, -.5, .5, 1.5]) for (const s of [-1.15, 1.15]) { const q = at(e, L / 2 + t * 16.6 + s, 2.35); M.plain.cyl(...q, z + 1.6, z + 16.9, .78, 14, STONE); M.plain.box(...q, z + .4, z + 1.7, 1, 1, e.ux, e.uy, STONE); M.plain.box(...q, z + 16.8, z + 18.3, 1.05, 1.05, e.ux, e.uy, STONE); }
   for (const s of [-1, 1]) unit('bigarch', ...at(e, L / 2 + s * 31.5, 1.62), z + 3, e.ux, e.uy, 5.4, 9.4, .06, true);
   // office tower
-  const H = 70, th = 14;
+  const H = 72;
   for (const q of edges({ p: tw.p })) { M.plain.wall(q.a, q.b, z + 5, z + 17, base); M.brick.wall(q.a, q.b, z + 17, z + 58, shaft); M.plain.wall(q.a, q.b, z + 58, z + H, base);
     M.plain.box(...at(q, q.L / 2, .3), z + 16.4, z + 17.4, q.L / 2 + .3, .6, q.ux, q.uy, STONE); M.plain.box(...at(q, q.L / 2, .3), z + 57.6, z + 58.5, q.L / 2 + .3, .6, q.ux, q.uy, STONE); M.plain.box(...at(q, q.L / 2, .8), z + H - 1.6, z + H + .7, q.L / 2 + 1.1, 1.3, q.ux, q.uy, STONE);
     const n = Math.floor(q.L / 3.35); for (let i = 0; i < n; i++) { const t = q.L * (i + .5) / n; for (let f = 0; f < 11; f++) unit('hung', ...at(q, t), z + 19 + f * 3.52, q.ux, q.uy, 1.55, 2.2, .06, (i * 7 + f * 13) % 5 < 2); unit('arch', ...at(q, t), z + 59.6, q.ux, q.uy, 1.75, 6.6, .08, i % 3 === 0); if (i % 1 === 0 && q.L > 9) M.plain.box(...at(q, q.L * i / n + .01, .12), z + 58.5, z + H - 1.6, .28, .22, q.ux, q.uy, STONE); } }
@@ -186,8 +186,8 @@ function church(b, o) {
   for (const s of [-1, 1]) { const a = P(s * hl, -hw * s), d = P(s * hl, hw * s), m = P(s * hl, 0); mat.tri([...a, z + ev], [...d, z + ev], [...m, z + rg], [0, ev], [2 * hw, ev], [hw, rg], k); }
   const E1 = [P(-hl - .3, -hw - .4), P(hl + .3, -hw - .4)], E2 = [P(hl + .3, hw + .4), P(-hl - .3, hw + .4)], r0 = [...P(-hl - .3, 0), z + rg + .1], r1 = [...P(hl + .3, 0), z + rg + .1], sl = Math.hypot(hw, rg - ev);
   M.shingle.quad([...E1[0], z + ev - .2], [...E1[1], z + ev - .2], r1, r0, 2 * hl, sl, rk); M.shingle.quad([...E2[0], z + ev - .2], [...E2[1], z + ev - .2], r0, r1, 2 * hl, sl, rk);
-  const F = { a: P(hl, -hw), b: P(hl, hw), L: 2 * hw, ux: -uy, uy: ux }; unit('lancet', ...at(F, hw), z + 5.2, F.ux, F.uy, 3.4, ev - 2.6, .08, true); for (const t of [.27, .5, .73]) unit('door', ...at(F, F.L * t), z + .3, F.ux, F.uy, t === .5 ? 2.4 : 1.5, t === .5 ? 3.9 : 3, .1);
-  if (o.top) { const t = P(hl - o.tw * .4, o.side * (hw - o.tw * .4)), w = o.tw, sh = o.shaft; mat.box(...t, z - 1.5, z + sh, w, w, ux, uy, k); for (const f of [.35, .7, 1]) M.plain.box(...t, z + sh * f - .4, z + sh * f + .2, w + .25, w + .25, ux, uy, STONE); for (const d of [[ux, uy], [-uy, ux], [-ux, -uy], [uy, -ux]]) { unit('lancet', t[0] + d[0] * w, t[1] + d[1] * w, z + sh * .74, -d[1], d[0], w * .8, sh * .2, .06); unit('lancet', t[0] + d[0] * w, t[1] + d[1] * w, z + sh * .42, -d[1], d[0], w * .5, sh * .16, .06); }
+  const F = { a: P(hl, -hw), b: P(hl, hw), L: 2 * hw, ux: -uy, uy: ux }; for (const t of o.tc ? [.17, .83] : [.5]) unit('lancet', ...at(F, F.L * t), z + (o.tc ? 4.4 : 5.2), F.ux, F.uy, o.tc ? 1.9 : 3.4, ev - (o.tc ? 5 : 2.6), .08, true); if (o.tc) { const q = [o.tc[0] + ux * o.tw, o.tc[1] + uy * o.tw]; unit('door', ...q, z + .3, F.ux, F.uy, 2.6, 4.2, .1); unit('lancet', ...q, z + 5.6, F.ux, F.uy, 2.3, 4.6, .08, true); } for (const t of o.tc ? [.17, .83] : [.27, .5, .73]) unit('door', ...at(F, F.L * t), z + .3, F.ux, F.uy, t === .5 ? 2.4 : 1.5, t === .5 ? 3.9 : 3, .1);
+  if (o.top) { const t = o.tc, w = o.tw, sh = o.shaft; mat.box(...t, z - 1.5, z + sh, w, w, ux, uy, k); for (const f of o.tc ? [.72, 1] : [.35, .7, 1]) M.plain.box(...t, z + sh * f - .4, z + sh * f + .2, w + .25, w + .25, ux, uy, STONE); for (const d of [[ux, uy], [-uy, ux], [-ux, -uy], [uy, -ux]]) { unit('lancet', t[0] + d[0] * w, t[1] + d[1] * w, z + sh * .74, -d[1], d[0], w * .8, sh * .2, .06); unit('lancet', t[0] + d[0] * w, t[1] + d[1] * w, z + sh * .42, -d[1], d[0], w * .5, sh * .16, .06); }
     M.shingle.cone(...t, z + sh, z + o.top, w * 1.18, 8, rk, Math.atan2(uy, ux) + .3927); for (const q of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) M.plain.cone(t[0] + (ux * q[0] - uy * q[1]) * w * .88, t[1] + (uy * q[0] + ux * q[1]) * w * .88, z + sh, z + sh + 4.5, .7, 6, STONE); }
 }
 const obb = p => { let best; for (const e of edges({ p })) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const q of p) { const s = q[0] * e.ux + q[1] * e.uy, t = -q[0] * e.uy + q[1] * e.ux; a = Math.min(a, s); b = Math.max(b, s); c = Math.min(c, t); d = Math.max(d, t); } if (!best || (b - a) * (d - c) < best[0]) best = [(b - a) * (d - c), (a + b) / 2 * e.ux - (c + d) / 2 * e.uy, (a + b) / 2 * e.uy + (c + d) / 2 * e.ux, e.ux, e.uy, (b - a) / 2, (d - c) / 2]; } return best.slice(1); };
@@ -198,9 +198,9 @@ function garage(b) { const z = b.z, E = edges(b), n = 5, fh = b.h / n; for (let 
 for (const b of B) {
   const R = rnd(b.s + 1);
   if (b.lm === 'Michigan Central Station') station(b);
-  else if (b.lm === 'Most Holy Trinity Church') church(b, { k: 0x9b6251, r: 0x4c5452, box: axis(b, [711, -45]), eave: 11, ridge: 19, tw: 3.6, shaft: 27, top: 52, side: 1 });
-  else if (b.lm === "St. Peter's Episcopal Church") church(b, { k: 0xb7a78c, r: 0x5b4a40, box: axis(b), eave: 7, ridge: 13 });
-  else if (b.lm === 'Fort Street Presbyterian Church') church(b, { k: 0xa9a08c, r: 0x4b4f50, box: axis(b), eave: 14, ridge: 24, tw: 5, shaft: 44, top: 81, side: 1, stone: 1 });
+  else if (b.lm === 'Most Holy Trinity Church') church(b, { k: 0x9b6251, r: 0x4c5452, box: axis(b, [711, -45]), eave: 11.5, ridge: 19.8, tw: 3.1, shaft: 25.5, top: 46, tc: [711.3, -34] });
+  else if (b.lm === "St. Peter's Episcopal Church") church(b, { k: 0xb7a78c, r: 0x5b4a40, box: axis(b), eave: 9.5, ridge: 17 });
+  else if (b.lm === 'Fort Street Presbyterian Church') church(b, { k: 0xa9a08c, r: 0x4b4f50, box: axis(b), eave: 14, ridge: 24, tw: 5, shaft: 42, top: 69, tc: [1234.4, -264], stone: 1 });
   else if (b.lm === 'Bagley Mobility Hub') garage(b);
   else if (b.k === 't') tower(b.p, b.z - 1, b.z + b.h, col([0xb9ab94, 0xa7a9ab, 0x9a7f6b, 0xc7c0b2][b.s % 4]));
   else if (b.k === 'c') { M.plain.prism(b.p, b.z + Math.max(2.6, b.h) - .5, b.z + Math.max(2.6, b.h), col(0xe8e6e0)); for (const q of b.p) M.plain.box(...q, b.z, b.z + b.h - .4, .12, .12, 1, 0, CONC); }
@@ -220,8 +220,8 @@ function strip(p, off, w, k, on = 0, gap = 0, skip) { let run = 0; for (let i = 
 for (const r of main) { if (!['primary', 'secondary', 'tertiary'].includes(r.c)) continue; const skip = (x, y) => streets(x, y, 14).some(s => s.n !== r.n && s.d < s.w / 2 + 3);
   strip(r.p, .14, .11, YEL, 0, 0, skip); strip(r.p, -.14, .11, YEL, 0, 0, skip); if (r.c === 'primary') for (const s of [-1, 1]) { strip(r.p, s * 3.5, .12, WHT, 3, 9, skip); strip(r.p, s * 7, .14, WHT, 0, 0, skip); strip(r.p, s * 8.6, .1, WHT, 0, 0, skip); } }
 for (const c of S.cross) { const p = xy(c); for (const s of [-1.35, 1.35]) strip(p, s, .22, WHT); strip(p, 0, 2.3, WHT, .5, .75); }
-for (const [t] of [['pitch']]) { const h = [5, 222], u = [.912, .41], v = [-.41, .912], P = (a, b) => [h[0] + u[0] * a + v[0] * b, h[1] + u[1] * a + v[1] * b], clay = col(0xa5673f), dr = (q, k, up) => { const c = q.map(s => [...s, ground(...s) + up]); for (let i = 1; i < c.length - 1; i++) paint.tri(c[0], c[i], c[i + 1], [0, 0], [1, 0], [1, 1], k); };
-  const arc = [P(0, 0), P(33, 0)]; for (let a = 0; a <= 12; a++) { const g = a / 12 * Math.PI / 2; arc.push(P(Math.min(33, 19 + 24 * Math.cos(g * 1.02) - 8), Math.min(33, 19 + 24 * Math.sin(g * 1.02) - 8))); } arc.push(P(0, 33)); dr(arc, clay, .05); dr([P(3.5, 3.5), P(24.5, 3.5), P(24.5, 24.5), P(3.5, 24.5)], col(0x4c8a42), .07); for (const q of [[0, 0], [27.4, 0], [27.4, 27.4], [0, 27.4]]) dr([P(q[0] - .4, q[1] - .4), P(q[0] + .4, q[1] - .4), P(q[0] + .4, q[1] + .4), P(q[0] - .4, q[1] + .4)], white, .1); strip([P(0, 0), P(80, 0)], 0, .12, white); strip([P(0, 0), P(0, 88)], 0, .12, white); const m = []; for (let i = 0; i < 16; i++) m.push(P(13.7 + 2.7 * Math.cos(i / 16 * 6.283), 13.7 + 2.7 * Math.sin(i / 16 * 6.283))); dr(m, clay, .09); }
+for (const [t] of [['pitch']]) { const h = [5, 222], u = [.912, .41], v = [-.41, .912], P = (a, b) => [h[0] + u[0] * a + v[0] * b, h[1] + u[1] * a + v[1] * b], clay = col(0x7d5a4c), dr = (q, k, up) => { const c = q.map(s => [...s, ground(...s) + up]); for (let i = 1; i < c.length - 1; i++) paint.tri(c[0], c[i], c[i + 1], [0, 0], [1, 0], [1, 1], k); };
+  const arc = [P(0, 0), P(33, 0)]; for (let a = 0; a <= 12; a++) { const g = a / 12 * Math.PI / 2; arc.push(P(Math.min(33, 19 + 24 * Math.cos(g * 1.02) - 8), Math.min(33, 19 + 24 * Math.sin(g * 1.02) - 8))); } arc.push(P(0, 33)); dr(arc, clay, .05); dr([P(3.5, 3.5), P(24.5, 3.5), P(24.5, 24.5), P(3.5, 24.5)], col(0x3a6b4c), .07); for (const q of [[0, 0], [27.4, 0], [27.4, 27.4], [0, 27.4]]) dr([P(q[0] - .4, q[1] - .4), P(q[0] + .4, q[1] - .4), P(q[0] + .4, q[1] + .4), P(q[0] - .4, q[1] + .4)], white, .1); strip([P(0, 0), P(80, 0)], 0, .12, white); strip([P(0, 0), P(0, 88)], 0, .12, white); const m = []; for (let i = 0; i < 16; i++) m.push(P(13.7 + 2.7 * Math.cos(i / 16 * 6.283), 13.7 + 2.7 * Math.sin(i / 16 * 6.283))); dr(m, clay, .09); }
 const ASPH = col(0x55565a);
 for (const d of decks) { const e = edges({ p: d.p }).slice(0, -1), zz = i => d.a + (d.b - d.a) * d.l[i] / d.len + .1; e.forEach((q, i) => { const z0 = zz(i), z1 = zz(i + 1), w = d.w / 2, L0 = at(q, 0, -w), L1 = at(q, q.L, -w), R0 = at(q, 0, w), R1 = at(q, q.L, w), th = .9; const top = d.w < 4 ? CONC : ASPH;
   M.plain.quad([...R0, z0], [...R1, z1], [...L1, z1], [...L0, z0], q.L, d.w, top); M.plain.quad([...L0, z0 - th], [...L1, z1 - th], [...R1, z1 - th], [...R0, z0 - th], q.L, d.w, CONC); const rail = d.w > 4 || d.w < 3 ? .95 : 0;
@@ -292,7 +292,7 @@ function masks(R, W) { const k = W / (R[2] - R[0]), Hh = Math.round((R[3] - R[1]
   const path = (g, p, close) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); if (close) g.closePath(); }, line = (g, p, w, c, cap = 'round') => { g.lineCap = cap; g.lineWidth = w; g.strokeStyle = c; path(g, p); g.stroke(); }, fill = (g, p, c) => { g.fillStyle = c; path(g, p, true); g.fill(); };
   const A = mk(g => { for (const [t, , f] of S.areas) { if (t === 'lot') fill(g, xy(f), '#00f'); if (t === 'plaza') fill(g, xy(f), '#0f0'); }
     for (const r of roads) { if (r.n.startsWith('Michigan') && r.p[0][0] < 640) line(g, r.p, 35, '#0f0', 'butt'); if (['service', 'parking_aisle', 'driveway', 'alley'].includes(r.c)) line(g, r.p, r.w, '#00f'); else line(g, r.p, r.w, '#f00'); } for (const w of S.walks) line(g, xy(w), 1.9, '#0f0'); for (const b of B) if (b.k === 's') line(g, [...b.p, b.p[0]], 3, '#0f0'); });
-  const C = mk(g => { for (const [t, , f] of S.areas) { const c = { park: '#0f0', pitch: '#0f0', dirt: '#00f', play: '#00f' }[t]; if (c) fill(g, xy(f), c); } for (const r of roads) if (r.n.startsWith('Michigan') && r.p.some(q => q[0] > -650 && q[0] < 1300)) line(g, r.p, 13.6, '#f00', 'butt'); });
+  const C = mk(g => { for (const [t, n, f] of S.areas) { const c = n.startsWith('Willie') ? '#0ff' : { park: '#0f0', pitch: '#0f0', dirt: '#00f', play: '#00f' }[t]; if (c) fill(g, xy(f), c); } for (const r of roads) if (r.n.startsWith('Michigan') && r.p.some(q => q[0] > -215 && q[0] < 520)) { g.save(); g.beginPath(); g.rect(-215, 100, 343, 150); g.rect(193, 100, 327, 150); g.clip(); line(g, r.p, 13.6, '#f00', 'butt'); g.restore(); } });
   return [A, C, new T.Vector4(R[0], R[1], 1 / (R[2] - R[0]), 1 / (R[3] - R[1]))]; }
 const uni = { air: { value: null }, airOn: { value: 0 }, airR: { value: new T.Vector4(X0, Y0, 1 / (X1 - X0), 1 / (Y1 - Y0)) } };
 const [fA, fC, fR] = masks(FULL, 4096), [cA, cC, cR] = masks(CORE, 4096); Object.assign(uni, { fA: { value: fA }, fC: { value: fC }, fR: { value: fR }, cA: { value: cA }, cC: { value: cC }, cR: { value: cR } });
@@ -315,13 +315,14 @@ vec2 Q=mat2(.914,-.406,.406,.914)*P;
 vec3 c=mix(S3(108.,116.,76.),S3(142.,138.,102.),clamp(n1*.75+n2*.35-.1,0.,1.))*(.72+.3*n3+.34*n4);
 c=mix(c,mix(S3(100.,118.,70.),S3(120.,134.,84.),n2)*(.78+.24*n3+.26*n4)*(1.+.07*sign(sin(Q.x*1.05))*mid),ed(b.g));
 c=mix(c,S3(150.,132.,106.)*(.72+.3*n2+.25*n4),ed(b.b));
+c=mix(c,S3(44.,92.,66.)*(.86+.2*n4+.05*sign(sin(P.x*.9))*mid),ed(b.b)*ed(b.g));
 c=mix(c,S3(116.,115.,113.)*(.8+.18*n1+.12*n2+.16*n4),ed(a.b));
 vec2 J=abs(fract(Q/1.55)-.5); float jt=smoothstep(.482,.492,max(J.x,J.y))*fine;
 vec3 wk=S3(186.,181.,170.)*(.82+.12*n2+.08*n3+.12*n4)*(1.-.42*jt); c=mix(c,wk,ed(a.g));
 vec3 rd=S3(98.,98.,100.)*(.76+.2*n1+.12*n2+.24*n4); float ck=smoothstep(.03,.0,abs(ns(P*.33+7.)-.5))*smoothstep(.45,.7,n1); rd*=1.-.35*ck*mid;
 vec2 K=vec2(Q.x/.21,Q.y/.1); K.x+=.5*mod(floor(K.y),2.); vec2 kf=abs(fract(K)-.5); float mt=max(smoothstep(.42,.48,kf.x),smoothstep(.36,.46,kf.y)); vec3 bk=mix(S3(112.,90.,82.),S3(136.,112.,101.),mix(.5,h1(floor(K)),fine))*(.78+.2*n2+.16*n1)*(1.-.45*mt*fine);
 rd=mix(rd,bk,ed(b.r)); float R=ed(a.r); c=mix(c,rd,R); float curb=smoothstep(.10,.2,a.r)*(1.-smoothstep(.46,.52,a.r)); c=mix(c,S3(196.,192.,182.)*(.85+.2*n4),curb*mid*.9);
-if(airOn>0.){vec2 ua=(P-airR.xy)*airR.zw; if(ua.x>0.&&ua.y>0.&&ua.x<1.&&ua.y<1.){vec3 q=texture2D(air,ua).rgb; c=mix(c,q,airOn*smoothstep(60.,240.,dist));}}
+if(airOn>0.){vec2 ua=(P-airR.xy)*airR.zw; if(ua.x>0.&&ua.y>0.&&ua.x<1.&&ua.y<1.){vec3 q=texture2D(air,ua).rgb; q=pow(q,vec3(1.18))*1.08; c=mix(c,q,airOn*.94);}}
 if(out1>0.)c=S3(152.,150.,138.)*(.94+.08*n1); diffuseColor.rgb=c;`); };
   const o = new T.Mesh(g, m); o.receiveShadow = true; o.name = 'ground'; root.add(o); window.GROUND = o; }
 
@@ -330,5 +331,5 @@ add(paint.build(), lam({ polygonOffset: true, polygonOffsetFactor: -2, polygonOf
 add(links.build(), lam({ map: TX.link, alphaTest: .35, side: T.DoubleSide }), false); add(pickets.build(), lam({ map: TX.picket, alphaTest: .4, side: T.DoubleSide }));
 const at0 = new T.CanvasTexture(atlasC); at0.colorSpace = T.SRGBColorSpace; at0.anisotropy = 8; const signMat = lam({ map: at0, emissiveMap: at0, emissive: 0xffffff, emissiveIntensity: .12 }); add(signGeo.build(), signMat, false);
 
-window.WORLD = { root, ground, stand, hit, streets, roads, main, B, nightMats, signMat, uni, xy, inside, FULL, counts: { buildings: B.length, trees: trunks.length, windows: Object.values(units).reduce((a, u) => a + u.length, 0), cars: cars.length, signs: slot } };
+window.WORLD = { root, ground, stand, hit, streets, roads, main, B, nightMats, signMat, uni, xy, inside, trees: trunks, FULL, counts: { buildings: B.length, trees: trunks.length, windows: Object.values(units).reduce((a, u) => a + u.length, 0), cars: cars.length, signs: slot } };
 })();

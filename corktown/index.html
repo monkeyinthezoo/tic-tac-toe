@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Walk Corktown, Detroit</title>
-<meta name="claude:search" content="A 3D model of the Corktown neighborhood in Detroit, built from open map, elevation and tree-canopy data. Walk the streets in first person or switch to a bird's-eye view, jump to landmarks such as Michigan Central Station, and toggle daytime or dusk. Looks like a street-view explorer or walking simulator.">
+<meta name="claude:search" content="A 3D model of the Corktown neighborhood in Detroit, built from open map, laser-scan and aerial photo data. Walk the streets in first person or switch to a bird's-eye view, jump to landmarks such as Michigan Central Station, and toggle daytime or dusk. Looks like a street-view explorer or walking simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -49,15 +49,16 @@ dialog h2{margin:0 0 10px;font-size:32px;line-height:1.05;font-weight:800}dialog
 <dialog id="info" aria-labelledby="ih"><h2 id="ih">What is real here</h2>
 <p>This is Corktown, Detroit's oldest neighborhood, laid out from open survey and map data. It is a model, not photographs.</p>
 <h3>Taken from real data</h3>
-<ul id="real"><li>Every building's position, footprint and mapped height</li><li>Streets, sidewalks, crosswalks, alleys, freeway bridges, parks and parking lots</li><li>Ground elevation, including the I-75 and Lodge freeway trenches</li><li>Trees, placed and sized from measured canopy height</li><li>Street lamps, signals, hydrants, benches, bus stops and fences</li><li>Business names, on the building each one is listed at. Some may have closed or moved.</li></ul>
+<ul id="real"><li>Every building's position and footprint. Roof heights and pitches come from a 2017 aerial laser scan for 839 of the 939 buildings; the rest use mapped heights.</li><li>Roof colors sampled from aerial photos, and the photo itself on the ground when you fly high</li><li>Streets, sidewalks, crosswalks, alleys, freeway bridges, parks and parking lots</li><li>Ground elevation, including the I-75 and Lodge freeway trenches</li><li>About 3,100 trees, most placed and sized from the laser scan</li><li>Street lamps, signals, hydrants, benches, bus stops and fences</li><li>Business names, on the building each one is listed at. Some may have closed or moved.</li></ul>
 <h3>Filled in by the model</h3>
-<ul id="made"><li>House colors, porches, roof shapes, windows, doors and brick patterns follow the neighborhood's usual styles. They will not match a particular house.</li><li>Landmark fronts, such as Michigan Central Station and Most Holy Trinity, are hand-built likenesses on the true footprints.</li><li>Parked cars are placed at random. There are no people.</li><li>Michigan Avenue is shown with brick paving and its older lane layout. Reconstruction was scheduled to start in 2026, so the street may look different now.</li></ul>
+<ul id="made"><li>House wall colors, porches, windows, doors and brick patterns follow the neighborhood's usual styles. They will not match a particular house.</li><li>Landmark fronts, such as Michigan Central Station and Most Holy Trinity, are hand-built likenesses on the true footprints.</li><li>Parked cars are placed at random. There are no people.</li><li>Michigan Avenue has brick where the aerial photo shows it, with the older lane layout. Reconstruction was scheduled to start in 2026, so the street may look different now.</li></ul>
 <h3>Sources</h3>
-<p><a href="https://overturemaps.org">Overture Maps</a> December 2026 release, which includes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). USGS 3D Elevation Program, Wayne County 2017. Meta and World Resources Institute canopy height map.<!--SRC--></p>
+<p><a href="https://overturemaps.org">Overture Maps</a> December 2026 release, which includes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). USGS 3D Elevation Program lidar and elevation, Wayne County 2017. USDA and USGS orthoimagery from The National Map.</p>
 <button id="shut">Back to the street</button></dialog>
 <div id="load"><h2>Walk Corktown, Detroit</h2><p id="lp">Laying out the streets and raising the buildings. This takes a few seconds.</p></div>
 <script src="three.min.js"></script>
 <script src="scene.js"></script>
+<script src="aerial.js"></script>
 <script>
 addEventListener('error',e=>{const p=document.getElementById('lp');if(p)p.textContent='The 3D view could not start here: '+e.message});
 requestAnimationFrame(()=>setTimeout(async()=>{for(const f of ['world.js','app.js'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=no;document.body.append(s)})},60));

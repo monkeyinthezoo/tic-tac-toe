@@ -1,8 +1,8 @@
 """Packs open map data for Corktown, Detroit into ../scene.js (run: python build_scene.py <work dir>).
 
 Work dir holds ov/*.geojson (Overture Maps extracts), work/dem.npy (USGS 1 m DEM at 2 m,
-local metres), work/canopy.npy (canopy height, 1 m) and, when available, work/lidar.json
-(per-building roof measurements). Output units: decimetres, x east, y north, origin 42.33,-83.069.
+local metres), work/canopy.npy (canopy height, 1 m) and, when available, work/meas.json
+(per-building roof measurements from measure_roofs.py). Output units: decimetres, x east, y north, origin 42.33,-83.069.
 """
 import base64, json, math, os, sys, warnings
 import numpy as np
@@ -110,7 +110,7 @@ ntree = STRtree([z for _, z, _ in named])
 OVERRIDE = {'The Godfrey Detroit': (26, 7), 'The Corner': (15.5, 4), 'Michigan Central Station': (20, 3)}
 FRAME = [0xe9e4d8, 0xd9cfb4, 0xb9c4b1, 0x8fa3ad, 0x5f7a86, 0xa8584a, 0x7b8a6a, 0xd8b56a, 0x8d9094, 0xf1eee6, 0x56616b, 0xc9b9a0, 0x6d4a44, 0x9db7bd]
 BRICK = [0x9a7262, 0xa87d6b, 0x8c6658, 0xb18a75, 0x967465]
-lid = json.load(open(f'{W}/work/lidar.json')) if os.path.exists(f'{W}/work/lidar.json') else {}
+lid = json.load(open(f'{W}/work/meas.json')) if os.path.exists(f'{W}/work/meas.json') else {}
 parts = {}
 for p, g in load('building_part'): parts.setdefault(p['building_id'], []).append((p, g))
 shops = [(p, g) for p, g in load('place') if (p.get('operating_status') or 'open') == 'open' and p.get('confidence', 0) >= .7]
@@ -154,7 +154,10 @@ for p, g in load('building'):
         g = shapely.geometry.polygon.orient(Polygon(g.exterior).simplify(.12)); A = g.area
         if A < 9: continue
         n = name(p); cls, sub = p.get('class'), p.get('subtype'); L = lid.get(p['id'], {})
-        h = L.get('h') or p.get('height') or (3.2 * p['num_floors'] if p.get('num_floors') else (3.2 if A < 60 else 5))
+        roof = L.get('roof')
+        if roof == 'gable' and L['rise'] > 7: roof = 'complex'; L = {**L, 'rise': None}
+        # a tower or an overhanging tree must not raise the whole roof: fall back to the median height
+        h = (L['med'] if roof == 'flat' or (roof and (A > 300 or L['h'] > 1.9*L['med'])) else L['h'] if roof else None) or p.get('height') or (3.2 * p['num_floors'] if p.get('num_floors') else (3.2 if A < 60 else 5))
         fl = p.get('num_floors')
         if n in OVERRIDE: h, fl = OVERRIDE[n]
         h = max(h, 2.6); f = front(g); st = f[2] if f else ''; onmich = st.startswith('Michigan') and f[3] < 14
@@ -172,16 +175,22 @@ for p, g in load('building'):
         if n in ('Michigan Central Station', 'Most Holy Trinity Church', "St. Peter's Episcopal Church", 'Roosevelt Warehouse', 'Bagley Mobility Hub', 'The Godfrey Detroit', 'The Corner', 'Fort Street Presbyterian Church'): b['lm'] = n
         r = g.minimum_rotated_rectangle.exterior.coords
         sh = sorted([math.dist(r[0], r[1]), math.dist(r[1], r[2])])[0]
-        if k in 'hg' and sh < 15 and L.get('roof') != 'flat':
-            rise = L.get('rise') or min(sh*.5*(.95 if k == 'h' else .55), h*.45); top = h if L else h*1.08
+        if k in 'hg' and sh < 15 and roof != 'flat':
+            rise = L.get('rise') or min(sh*.5*(.95 if k == 'h' else .55), h*.45); top = L['eave'] + rise if roof == 'gable' else h if roof else h*1.08
             eave = max(top - rise, 2.3 if k == 'g' else 2.9)
             b['r'], b['g'] = gable(g, eave, rise, L.get('along', 0)); b['e'] = round(eave, 2); b['ri'] = round(rise, 2)
         b['c'] = L.get('wall') or (BRICK[q//7 % 5] if (k in 'sb' and q % 10 < 7) or (k == 'h' and q % 100 < 26) else FRAME[q//11 % len(FRAME)])
         b['m'] = 'b' if b['c'] in BRICK else 'w'
-        if L.get('rc') is not None: b['rc'] = L['rc']
+        if L.get('rc') and L.get('green', 1) < .5: b['rc'] = sum(min(255, int(v*1.12)) << s for v, s in zip(L['rc'], (16, 8, 0)))
+        if roof: b['ms'] = 1
         if p['id'] in parts and b.get('lm') == 'Michigan Central Station':
             b['pt'] = [dict(h=t.get('height'), fl=t.get('num_floors'), mf=t.get('min_floor'), p=dm(shapely.geometry.polygon.orient(gg).exterior.coords[:-1])) for t, gg in parts[p['id']]]
         blds.append(b); bpoly.append(g)
+for ps in list(parts.values()):          # mapped towers that rise from a lower block
+    for p, g in ps:
+        g = polys(g)[0]; i = next((i for i, q in enumerate(bpoly) if q.contains(g.representative_point())), None)
+        if i is None or blds[i].get('lm') or (p.get('height') or 0) < max(30, blds[i]['h'] + 10): continue
+        b = dict(k='t', h=p['height'], p=dm(shapely.geometry.polygon.orient(Polygon(g.exterior)).exterior.coords[:-1]), z=blds[i]['z'], s=h32(p['id']) % 9973, c=0, m='w'); blds.append(b); bpoly.append(g)
 btree = STRtree(bpoly)
 import re
 for t, pt in sorted(shops, key=lambda a: -a[0]['confidence']):      # one sign, on the building the business sits in
@@ -212,7 +221,7 @@ for p, g in infra:
 fences = [f for f in fences if f[1]]
 
 # ---------- trees from measured canopy
-can = np.load(f'{W}/work/canopy.npy'); sm = ndimage.gaussian_filter(can, 1.1)
+_c = f'{W}/work/canopy_lidar.npy'; can = np.load(_c if os.path.exists(_c) else f'{W}/work/canopy.npy'); sm = ndimage.gaussian_filter(can, 1.1)
 pk = (sm == ndimage.maximum_filter(sm, size=7)) & (sm > 2.4)
 rtree = STRtree([z.buffer(w/2 - .4) for _, z, w in named]); trees = []
 for r, c in zip(*np.nonzero(pk)):
@@ -249,5 +258,5 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scene.js')
 rec = lambda v: '[\n' + ',\n'.join(json.dumps(i, separators=(',', ':')) for i in v) + ']' if isinstance(v, list) and v and not isinstance(v[0], (int, float)) else json.dumps(v, separators=(',', ':'))
 open(out, 'w').write('window.SCENE={\n' + ',\n'.join(f'"{k}":{rec(v)}' for k, v in S.items()) + '\n};\n')
 from collections import Counter
-print('bytes', os.path.getsize(out), {k: len(v) for k, v in S.items()}, Counter(b['k'] for b in blds), 'trees', len(trees)//3, 'mapped-only', osm, 'signs', sum('sg' in b for b in blds), {k: len(v)//2 for k, v in pts.items()})
+print('bytes', os.path.getsize(out), {k: len(v) for k, v in S.items()}, Counter(b['k'] for b in blds), 'trees', len(trees)//3, 'mapped-only', osm, 'measured roofs', sum('ms' in b for b in blds), 'signs', sum('sg' in b for b in blds), {k: len(v)//2 for k, v in pts.items()})
 print('mich', [(b['k'], b['h'], b.get('sg')) for b in blds if b.get('st', '').startswith('Michigan')][:60])
